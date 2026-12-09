@@ -1,0 +1,157 @@
+.pasos {
+  margin: 8px 0 12px;
+  padding: 28px 0;
+}
+
+.pasos__lista {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pasos__lista::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  right: 12.5%;
+  left: 12.5%;
+  height: 1px;
+  background: var(--mist);
+  transform-origin: left center;
+}
+
+.paso {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.paso__icono {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.paso__titulo {
+  font-weight: 500;
+}
+
+.paso__detalle {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .pasos__lista {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pasos__lista::before {
+    top: 44px;
+    right: auto;
+    bottom: 44px;
+    left: 35px;
+    width: 1px;
+    height: auto;
+    transform-origin: center top;
+  }
+
+  .paso {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: center;
+    padding: 8px 0;
+    text-align: left;
+  }
+
+  .paso__icono {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .paso__titulo {
+    align-self: end;
+  }
+
+  .paso__detalle {
+    align-self: start;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .paso {
+    animation: paso-entrada linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 65%;
+  }
+
+  .paso:nth-child(2) {
+    animation-range: entry 6% entry 71%;
+  }
+
+  .paso:nth-child(3) {
+    animation-range: entry 12% entry 77%;
+  }
+
+  .paso:nth-child(4) {
+    animation-range: entry 18% entry 83%;
+  }
+
+  .pasos__lista::before {
+    animation: linea-horizontal linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 90%;
+  }
+
+  @media (max-width: 720px) {
+    .pasos__lista::before {
+      animation-name: linea-vertical;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paso {
+      animation-name: paso-fundido;
+    }
+
+    .pasos__lista::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes paso-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes paso-fundido {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes linea-horizontal {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes linea-vertical {
+  from {
+    transform: scaleY(0);
+  }
+}
