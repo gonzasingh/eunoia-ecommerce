@@ -5,10 +5,54 @@ import { CATEGORIES, PAY_METHODS } from '../utils/constants';
 import { money0, weekRange } from '../utils/format';
 import { photoOf } from '../utils/image';
 import { addLot, deleteLot, renameLot } from '../services/admin';
-import { adjustStock, createProduct, saveCost } from '../services/products';
+import { adjustStock, createProduct, needsNewThumb, rebuildThumbs, saveCost } from '../services/products';
 import { createManualSale } from '../services/orders';
 import { Campo, Opts, Tag, useAction } from './ui';
 import ProductEditor from './ProductEditor';
+
+// Las fotos subidas antes de agrandar las miniaturas se ven borrosas en el celular: se rehacen desde la foto grande.
+function PhotoQuality({ products }) {
+  const { busy, err, run } = useAction();
+  const [progress, setProgress] = useState(null);
+  const [done, setDone] = useState(0);
+  const pending = products.filter(needsNewThumb);
+
+  async function improve() {
+    const list = pending;
+    setDone(0);
+    setProgress({ n: 0, total: list.length });
+    const ok = await run(() => rebuildThumbs(list, (n) => setProgress({ n, total: list.length })));
+    if (ok) setDone(list.length);
+    setProgress(null);
+  }
+
+  if (!pending.length && !done && !progress) return null;
+  const count = progress ? progress.total : pending.length;
+
+  return (
+    <section className="tarjeta">
+      <h2 className="tarjeta__titulo">Nitidez de las fotos del catálogo</h2>
+      {count > 0 ? (
+        <p className="tarjeta__texto">
+          {count} {count === 1 ? 'foto se guardó' : 'fotos se guardaron'} en baja resolución y se{' '}
+          {count === 1 ? 've borrosa' : 'ven borrosas'} en el celular. Con un toque se rehacen desde la foto grande: no hace
+          falta volver a subirlas.
+        </p>
+      ) : (
+        <p className="exito" role="status">Listo: se mejoraron {done} {done === 1 ? 'foto' : 'fotos'}.</p>
+      )}
+      {progress && <p className="tarjeta__texto" role="status">Mejorando {progress.n} de {progress.total}…</p>}
+      {err && <p className="error" role="alert">{err}</p>}
+      {pending.length > 0 && (
+        <div className="acciones">
+          <button type="button" className="btn" disabled={busy} onClick={improve}>
+            {busy ? 'Mejorando…' : `Mejorar ${pending.length} ${pending.length === 1 ? 'foto' : 'fotos'}`}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function LotsCard({ products, lots }) {
   const { busy, err, run } = useAction();
@@ -209,6 +253,7 @@ export default function Stock({ products, lots }) {
         ))}
       </div>
 
+      <PhotoQuality products={products} />
       <ExternalSale products={products} />
       <AddProduct lots={lots} />
       <LotsCard products={products} lots={lots} />

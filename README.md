@@ -243,7 +243,13 @@ Por eso, si se **elimina** el último banner, vuelven a verse los originales: pa
 
 Para no obligarte a activar Firebase Storage (que hoy exige el plan Blaze con tarjeta), las fotos que subís desde el panel se
 achican en el navegador y se guardan en Firestore: una miniatura para el catálogo y una foto más grande para la ficha.
-Cada foto pesa unos pocos KB, muy por debajo del límite de 1 MB por documento.
+La miniatura del catálogo mide 600 px de ancho y la de la ficha 1000 px, así se ven nítidas también en celulares de pantalla
+densa. Cada foto pesa decenas de KB, muy por debajo del límite de 1 MB por documento.
+
+Las fotos que se subieron antes de ese cambio quedaron con una miniatura de 360 px y en el celular se ven "serruchadas".
+En **Socios > Stock** aparece la tarjeta **Nitidez de las fotos del catálogo** con el botón **Mejorar N fotos**: rehace las
+miniaturas a partir de la foto grande ya guardada, sin volver a subir nada. Cuando no queda ninguna pendiente, la tarjeta
+desaparece.
 Las fotos de los banners son más grandes (hasta 1000 px de ancho) y se guardan dentro del propio banner; si una foto no entra en
 el límite, se achica más hasta que entre.
 

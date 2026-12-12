@@ -6,16 +6,20 @@ export const PLACEHOLDER =
 
 export const photoOf = (p) => (p && (p.thumb || p.image)) || PLACEHOLDER;
 
+function imageFromSrc(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('El archivo no es una imagen válida.'));
+    img.onload = () => resolve(img);
+    img.src = src;
+  });
+}
+
 function loadImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('El archivo no es una imagen válida.'));
-      img.onload = () => resolve(img);
-      img.src = reader.result;
-    };
+    reader.onload = () => imageFromSrc(reader.result).then(resolve, reject);
     reader.readAsDataURL(file);
   });
 }
@@ -29,9 +33,21 @@ function scale(img, maxWidth, quality) {
   return canvas.toDataURL('image/jpeg', quality);
 }
 
+// La miniatura del catálogo se ve casi a ancho completo en el celular (hasta ~800 px en pantallas 3×),
+// así que tiene que ser bastante más grande que la tarjeta para no verse borrosa.
+// Subir THUMB_VERSION cuando se cambien estos tamaños: el panel ofrece rehacer las miniaturas viejas.
+export const THUMB_VERSION = 2;
+const THUMB_WIDTH = 600;
+const FULL_WIDTH = 1000;
+
 export async function makePhoto(file) {
   const img = await loadImage(file);
-  return { full: scale(img, 720, 0.78), thumb: scale(img, 360, 0.72) };
+  return { full: scale(img, FULL_WIDTH, 0.8), thumb: scale(img, THUMB_WIDTH, 0.78) };
+}
+
+// Rehace solo la miniatura a partir de la foto grande que ya está guardada.
+export async function makeThumbFrom(dataUrl) {
+  return scale(await imageFromSrc(dataUrl), THUMB_WIDTH, 0.8);
 }
 
 // Una foto de banner viaja dentro del documento (Firestore admite 1 MB por documento).
