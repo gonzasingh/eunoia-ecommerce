@@ -33,3 +33,40 @@ export async function makePhoto(file) {
   const img = await loadImage(file);
   return { full: scale(img, 720, 0.78), thumb: scale(img, 360, 0.72) };
 }
+
+// Una foto de banner viaja dentro del documento (Firestore admite 1 MB por documento).
+const BANNER_MAX_CHARS = 600_000;
+const BANNER_WIDTHS = [1000, 800, 640, 512, 400];
+
+function hasTransparency(ctx, width, height) {
+  const { data } = ctx.getImageData(0, 0, width, height);
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < 250) return true;
+  }
+  return false;
+}
+
+function encodeBanner(img, maxWidth, mayHaveAlpha) {
+  const k = Math.min(1, maxWidth / img.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * k));
+  canvas.height = Math.max(1, Math.round(img.height * k));
+  const ctx = canvas.getContext('2d', { willReadFrequently: mayHaveAlpha });
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (mayHaveAlpha && hasTransparency(ctx, canvas.width, canvas.height)) {
+    const webp = canvas.toDataURL('image/webp', 0.85);
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/png');
+  }
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+export async function makeBannerImage(file) {
+  const img = await loadImage(file);
+  if (!img.width || !img.height) throw new Error('El archivo no es una imagen válida.');
+  const mayHaveAlpha = file.type !== 'image/jpeg';
+  for (const width of BANNER_WIDTHS) {
+    const url = encodeBanner(img, width, mayHaveAlpha);
+    if (url.length <= BANNER_MAX_CHARS) return url;
+  }
+  throw new Error('La foto pesa demasiado aun achicada. Probá con otra.');
+}

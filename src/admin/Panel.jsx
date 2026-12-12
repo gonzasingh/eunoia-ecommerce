@@ -4,9 +4,11 @@ import { Tag } from './ui';
 import Ventas from './Ventas';
 import Stock from './Stock';
 import Caja from './Caja';
+import Banners from './Banners';
 import './panel.css';
 
-const TITLES = { ventas: 'Ventas', stock: 'Stock', caja: 'Caja' };
+const TITLES = { ventas: 'Ventas', stock: 'Stock', caja: 'Caja', banners: 'Banners' };
+const SIN_SEMAFORO = ['caja', 'banners'];
 
 export default function Panel() {
   const data = useAdminData();
@@ -17,7 +19,7 @@ export default function Panel() {
     <div className="panel">
       <header className="panel__cabecera">
         <h1 className="panel__titulo">{TITLES[section] || 'Panel'}</h1>
-        {section !== 'caja' && (
+        {!SIN_SEMAFORO.includes(section) && (
           <ul className="semaforo" aria-label="Referencias del semáforo">
             {['az', 'v', 'pa', 'd'].map((c) => (
               <li key={c}><Tag c={c} /></li>
@@ -40,6 +42,7 @@ export default function Panel() {
           <Route index element={<Ventas orders={data.orders} products={data.products} movements={data.movements} cash={data.cash} />} />
           <Route path="stock" element={<Stock products={data.products} lots={data.lots} />} />
           <Route path="caja" element={<Caja orders={data.orders} movements={data.movements} cash={data.cash} />} />
+          <Route path="banners" element={<Banners />} />
           <Route path="*" element={<Navigate to="/socios" replace />} />
         </Routes>
       )}

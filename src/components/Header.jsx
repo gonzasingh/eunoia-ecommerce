@@ -11,6 +11,7 @@ const NAV_PANEL = [
   ['/socios', 'Ventas', true],
   ['/socios/stock', 'Stock', false],
   ['/socios/caja', 'Caja', false],
+  ['/socios/banners', 'Banners', false],
 ];
 
 const SCROLL_MIN = 8;

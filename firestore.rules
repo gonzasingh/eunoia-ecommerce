@@ -34,6 +34,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Banners del carrusel del inicio: los ve cualquiera, los edita solo un socio.
+    match /banners/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Pedidos: los crea cualquiera (pedido web), los ve y gestiona solo un socio.
     match /orders/{id} {
       allow create: if isAdmin() || validWebOrder();

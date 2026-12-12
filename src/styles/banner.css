@@ -65,6 +65,35 @@
   outline-color: var(--accT);
 }
 
+/* Color elegido en el panel: los textos se calculan según el contraste con ese fondo. */
+.banner__slide--otro {
+  background: var(--banner-fondo);
+}
+
+.banner__slide--otro-claro {
+  --banner-titulo: #151515;
+  --banner-texto: #151515;
+  --banner-boton: #151515;
+  --banner-boton-texto: #fafafa;
+  --banner-boton-hover: color-mix(in srgb, #151515 78%, var(--banner-fondo));
+}
+
+.banner__slide--otro-oscuro {
+  --banner-titulo: #fafafa;
+  --banner-texto: #fafafa;
+  --banner-boton: #fafafa;
+  --banner-boton-texto: #151515;
+  --banner-boton-hover: color-mix(in srgb, #fafafa 78%, var(--banner-fondo));
+}
+
+.banner__slide--otro-claro :focus-visible {
+  outline-color: #151515;
+}
+
+.banner__slide--otro-oscuro :focus-visible {
+  outline-color: #fafafa;
+}
+
 .banner__texto {
   align-self: center;
   padding-bottom: 40px;

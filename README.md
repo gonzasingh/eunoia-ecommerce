@@ -26,6 +26,8 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
   (reinversión, gastos de pareja, retiros) y cada movimiento con fecha, hora y la cuenta que lo registró.
   Tocando un movimiento se edita (monto, detalle, medio, destino, fecha) o se elimina. Los saldos se calculan
   siempre desde las ventas y los movimientos, así que al editar o eliminar la caja vuelve sola al valor correcto.
+- **Banners**: el carrusel del inicio. Se agregan, eliminan, ocultan y ordenan; de cada uno se edita la foto, el color de la
+  tarjeta y los textos (título, texto de apoyo y botón), con vista previa en vivo.
 
 ## Rutas
 
@@ -39,6 +41,7 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 | `/socios` | Panel, sección Ventas |
 | `/socios/stock` | Panel, sección Stock |
 | `/socios/caja` | Panel, sección Caja |
+| `/socios/banners` | Panel, sección Banners (carrusel del inicio) |
 
 ## Cómo funciona el stock
 
@@ -54,7 +57,7 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 ```
 eunoia-ecommerce/
 ├── public/img/            logos, íconos y fotos de las joyas (42 con foto previa)
-├── public/banners.json    diapositivas del carrusel del inicio (editable)
+├── public/banners.json    banners originales: se muestran hasta que se carguen desde el panel
 ├── scripts/
 │   ├── seed.mjs           carga el inventario y las ventas del Excel en Firestore
 │   └── seed-data.json     80 productos, 3 lotes y 19 ventas del Excel
@@ -64,7 +67,7 @@ eunoia-ecommerce/
 │   ├── context/           sesión, catálogo y carrito
 │   ├── hooks/             suscripción en tiempo real a Firestore
 │   ├── pages/             catálogo, ficha, carrito, login
-│   ├── services/          escrituras en Firestore (productos, pedidos, caja) y lectura de banners
+│   ├── services/          lectura y escritura en Firestore (productos, pedidos, caja, banners)
 │   ├── utils/             formato, envío, checkout, fotos
 │   ├── firebase.js        conexión a Firebase
 │   └── styles/            estilos de la tienda (base, navbar, banner, pasos, tienda)
@@ -202,31 +205,47 @@ Después de `npm install` aparece `package-lock.json`: dejalo en el repositorio.
 | Mails de los socios | `VITE_ADMIN_EMAILS` **y** los UID en `firestore.rules` |
 | Colores y tipografías | variables CSS al principio de `src/styles/base.css` |
 | Categorías de la tienda | `src/utils/constants.js` (`CATEGORIES`) |
-| Carrusel del inicio (textos, fotos, botones) | `public/banners.json` (ver abajo) |
+| Carrusel del inicio (textos, fotos, colores, orden) | Panel de socios > **Banners** (ver abajo) |
 | Ilustraciones del carrito vacío y del pedido enviado | `public/img/joyero-vacio.webp` y `public/img/pedido-enviado.webp` |
 
 ## Carrusel del inicio
 
-Las diapositivas del inicio no están escritas en el código: se leen de `public/banners.json`. Para cambiar, agregar o quitar una
-alcanza con editar ese archivo y volver a publicar. Cada diapositiva tiene:
+Los banners se editan desde el panel, en **Socios > Banners** (`/socios/banners`). Se guardan en la colección `banners` de Firestore
+y la tienda los lee al abrir el inicio. No hace falta volver a publicar el sitio: el cambio se ve en la próxima visita.
+
+En cada banner se puede cambiar:
 
 | Campo | Qué es |
 |---|---|
-| `title` | Título (obligatorio; sin título la diapositiva se descarta). |
-| `text`, `buttonText` | Texto de apoyo y texto del botón (opcionales). |
-| `link` | Adónde lleva el botón: una ruta de la tienda (`/category/aros`), un ancla de la página (`#productos`) o una URL `https://`. |
-| `image`, `imageAlt`, `imageFit` | Foto (por ejemplo `/img/cat-06.jpg`), su descripción para lectores de pantalla y `cover` (ocupa la mitad derecha) o `contain` (sin recortar). |
-| `theme` | Color de fondo: `arena`, `niebla` o `grafito`. |
-| `active`, `from`, `to` | `false` oculta la diapositiva; `from` / `to` (`AAAA-MM-DD`) la muestran solo en ese período. |
+| Título, texto de apoyo | Los textos de la tarjeta (el título es obligatorio). |
+| Botón | Texto del botón (vacío = sin botón) y adónde lleva: los productos del inicio, una categoría u otra dirección (`https://…` o una página de la tienda como `/cart`). |
+| Foto | Se sube desde la compu o el celular y se achica sola. Los PNG con fondo transparente conservan la transparencia. Puede llenar la mitad derecha (se recorta) o mostrarse entera. |
+| Color de la tarjeta | Arena, Niebla, Grafito u **otro color** a elección. El texto y el botón pasan a claro u oscuro solos para que siempre se lean. |
+| Visibilidad | "Mostrar este banner en la tienda" lo oculta sin borrarlo. Con fechas opcionales (desde / hasta) aparece y desaparece solo. |
 
-Si se define la variable `VITE_BANNERS_URL`, el archivo se lee de esa URL (así se puede editar sin volver a publicar el sitio).
-Si no se puede leer, se muestra una diapositiva de respaldo para que el inicio nunca quede sin banner.
+Además se pueden **agregar** (hasta 10), **eliminar** (con confirmación) y **ordenar** con las flechas.
+
+**Primera vez después de actualizar:**
+
+1. Publicá las reglas nuevas: copiá el contenido de `firestore.rules` en Firebase > Firestore Database > **Reglas** y tocá **Publicar**
+   (se agregó el permiso para la colección `banners`; sin esto, el panel avisa que Firestore no dejó leerla).
+2. Entrá a **Socios > Banners** y tocá **Cargar los banners actuales**: copia a Firestore los banners que hoy muestra la tienda
+   (los de `public/banners.json` o, si está definida, la URL de `VITE_BANNERS_URL`), así no hay que armarlos de nuevo.
+3. Si usabas un proyecto externo para los banners, ya podés dejar de usarlo y borrar la variable `VITE_BANNERS_URL` de Vercel.
+   Las fotos de esos banners que sean enlaces externos siguen funcionando mientras ese sitio exista; para independizarte, reemplazalas
+   por una foto subida desde el panel.
+
+Mientras no haya ningún banner cargado (o si Firestore no se puede leer), la tienda muestra los banners originales de
+`public/banners.json` y, si tampoco se pudiera leer, una diapositiva de respaldo, para que el inicio nunca quede sin banner.
+Por eso, si se **elimina** el último banner, vuelven a verse los originales: para ocultar el carrusel hay que **desactivar** los banners.
 
 ## Fotos subidas desde el panel
 
 Para no obligarte a activar Firebase Storage (que hoy exige el plan Blaze con tarjeta), las fotos que subís desde el panel se
 achican en el navegador y se guardan en Firestore: una miniatura para el catálogo y una foto más grande para la ficha.
 Cada foto pesa unos pocos KB, muy por debajo del límite de 1 MB por documento.
+Las fotos de los banners son más grandes (hasta 1000 px de ancho) y se guardan dentro del propio banner; si una foto no entra en
+el límite, se achica más hasta que entre.
 
 ## Cuotas gratuitas de Firebase
 
@@ -237,7 +256,7 @@ o agregá paginación al catálogo.
 ## Seguridad
 
 - Las reglas de `firestore.rules` son las que protegen los datos. Lo que se ve u oculta en pantalla es solo comodidad.
-- Cualquiera puede **leer** el catálogo y **crear** un pedido web "pendiente" (con datos validados). Nadie más puede escribir
+- Cualquiera puede **leer** el catálogo y los banners, y **crear** un pedido web "pendiente" (con datos validados). Nadie más puede escribir
   productos, stock, costos, cobros ni movimientos de caja.
 - Los pedidos (con nombre y dirección de los clientes), los costos y la caja solo los leen Kiara y Matías.
 - Usá contraseñas fuertes y distintas, y cambialas en Authentication si alguna vez se compartió por chat.
@@ -251,6 +270,7 @@ o agregá paginación al catálogo.
 | "Firestore no te dio permiso" o `permission-denied` | Los UID en `firestore.rules` no coinciden con los de Authentication, o no publicaste las reglas. |
 | `npm run seed` dice que no puede ingresar | Mail o contraseña incorrectos, o falta habilitar Correo/contraseña en Authentication. |
 | `npm run seed` falla con `--env-file` | Necesitás Node 20.6 o más nuevo (`node -v`). |
+| En Socios > Banners: "Firestore no te dejó leer los banners" | Falta publicar las reglas nuevas de `firestore.rules` (Firebase > Firestore > Reglas > Publicar). |
 | La tienda carga pero sin productos | No corriste `npm run seed`, o las reglas no permiten leer `products`. |
 | Error 404 al recargar `/cart` en Vercel | Verificá que `vercel.json` esté en la raíz del repositorio. |
 | Las fotos del catálogo no se ven | Las carpetas `public/img` deben estar en el repositorio (`git add public`). |

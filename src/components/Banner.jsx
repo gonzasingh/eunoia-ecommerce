@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
 import { getBanners } from '../services/banners';
+import { themeClasses, themeStyle } from '../utils/bannerTheme';
 
 const INTERVAL_MS = 6000;
 const SWIPE_THRESHOLD_PX = 50;
 
-function SlideLink({ href, className, children }) {
+export function SlideLink({ href, className, children }) {
   if (href.startsWith('/')) {
     return (
       <Link className={className} to={href}>
@@ -26,6 +27,48 @@ function SlideLink({ href, className, children }) {
       {children}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>
     </a>
+  );
+}
+
+export function Slide({ slide, label, active = true, eager = false }) {
+  const classes = [
+    'banner__slide',
+    ...themeClasses(slide),
+    slide.image && slide.imageFit === 'cover' ? 'banner__slide--foto' : '',
+    slide.image ? '' : 'banner__slide--solo-texto',
+    active ? 'banner__slide--activa' : '',
+  ];
+
+  return (
+    <div
+      className={classes.filter(Boolean).join(' ')}
+      style={themeStyle(slide)}
+      role="group"
+      aria-roledescription="slide"
+      aria-label={label}
+      inert={active ? undefined : ''}
+    >
+      <div className="banner__texto">
+        <h2 className="banner__titulo">{slide.title}</h2>
+        {slide.text && <p className="banner__descripcion">{slide.text}</p>}
+        {slide.buttonText && slide.link && (
+          <SlideLink className="banner__boton" href={slide.link}>
+            {slide.buttonText}
+          </SlideLink>
+        )}
+      </div>
+
+      {slide.image && (
+        <img
+          className="banner__imagen"
+          src={slide.image}
+          alt={slide.imageAlt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          draggable="false"
+        />
+      )}
+    </div>
   );
 }
 
@@ -104,48 +147,15 @@ export default function Banner() {
           startX.current = null;
         }}
       >
-        {slides.map((slide, i) => {
-          const active = i === index;
-          const classes = [
-            'banner__slide',
-            `banner__slide--${slide.theme}`,
-            slide.image && slide.imageFit === 'cover' ? 'banner__slide--foto' : '',
-            slide.image ? '' : 'banner__slide--solo-texto',
-            active ? 'banner__slide--activa' : '',
-          ];
-
-          return (
-            <div
-              key={slide.id}
-              className={classes.filter(Boolean).join(' ')}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} de ${total}`}
-              inert={active ? undefined : ''}
-            >
-              <div className="banner__texto">
-                <h2 className="banner__titulo">{slide.title}</h2>
-                {slide.text && <p className="banner__descripcion">{slide.text}</p>}
-                {slide.buttonText && slide.link && (
-                  <SlideLink className="banner__boton" href={slide.link}>
-                    {slide.buttonText}
-                  </SlideLink>
-                )}
-              </div>
-
-              {slide.image && (
-                <img
-                  className="banner__imagen"
-                  src={slide.image}
-                  alt={slide.imageAlt}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  draggable="false"
-                />
-              )}
-            </div>
-          );
-        })}
+        {slides.map((slide, i) => (
+          <Slide
+            key={slide.id}
+            slide={slide}
+            label={`${i + 1} de ${total}`}
+            active={i === index}
+            eager={i === 0}
+          />
+        ))}
       </div>
 
       {total > 1 && (
