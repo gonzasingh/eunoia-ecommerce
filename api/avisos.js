@@ -1,5 +1,4 @@
 import { cert, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 import { crearAvisos, fallar } from './_avisos.js';
@@ -24,14 +23,14 @@ const avisos = iniciar();
 
 async function socio(request) {
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '')?.[1];
-  const { uid } = (token && (await getAuth().verifyIdToken(token).catch(() => null))) || {};
-  if (!uid) throw fallar(401, 'Volvé a ingresar.');
+  if (!token) throw fallar(401, 'Volvé a ingresar.');
   const res = await fetch(`${BASE}/v1/projects/${PROYECTO}/databases/(default)/documents/settings/avisos?mask.fieldPaths=_`, {
     headers: { authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
+  if (res.status === 401) throw fallar(401, 'Volvé a ingresar.');
   if (!res.ok && res.status !== 404) throw fallar(403, 'Tu usuario no tiene acceso de socio.');
-  return uid;
+  return JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).sub;
 }
 
 export async function POST(request) {
