@@ -9,7 +9,7 @@ export default function Toast() {
   const n = last.current;
 
   return (
-    <div id="toast" className={`${notice ? 'on' : ''} ${n && !n.ok ? 'err' : ''}`} role="status" aria-live="polite">
+    <div id="toast" className={`vidrio ${notice ? 'on' : ''} ${n && !n.ok ? 'err' : ''}`} role="status" aria-live="polite">
       {n && (
         <>
           <img src={n.image} alt="" />

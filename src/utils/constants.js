@@ -12,7 +12,14 @@ export const CATEGORIES = {
 export const CATEGORY_ORDER = Object.keys(CATEGORIES);
 
 export const CARD_FACTOR = 1.15;
-export const DELIVERY = '4 días hábiles';
+
+export const LOCAL = {
+  direccion: 'Miguel Hernández 14',
+  ciudad: 'San Fernando del Valle de Catamarca',
+  mapa: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Miguel Hernández 14, San Fernando del Valle de Catamarca, Argentina')}`,
+};
+export const CUENTA = { alias: 'EUNOIA2027', titular: 'Kiara del Pino' };
+export const ENTREGAS = { retiro: 'Retiro en el local', uber: 'Uber moto' };
 
 export const WHATSAPP = env.VITE_WHATSAPP || '5493834906648';
 export const INSTAGRAM = env.VITE_INSTAGRAM || 'eunoia__cta';
@@ -22,8 +29,8 @@ export const ADMIN_EMAILS = (env.VITE_ADMIN_EMAILS || 'kiara@eunoia.com,matias@e
   .filter(Boolean);
 
 export const CHECKOUT_METHODS = {
-  transferencia: 'Transferencia bancaria',
-  tarjeta: 'Tarjeta de crédito (+15%)',
+  transferencia: 'Transferencia',
+  tarjeta: 'Tarjeta (+15%)',
 };
 export const PAY_METHODS = {
   efectivo: 'Efectivo',

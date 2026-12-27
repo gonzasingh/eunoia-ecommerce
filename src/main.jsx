@@ -5,6 +5,7 @@ import '@fontsource-variable/jost';
 import '@fontsource-variable/cormorant-garamond';
 import App from './App.jsx';
 import './styles/base.css';
+import './styles/vidrio.css';
 import './styles/navbar.css';
 import './styles/banner.css';
 import './styles/pasos.css';

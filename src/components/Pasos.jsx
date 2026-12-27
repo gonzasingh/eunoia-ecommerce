@@ -1,10 +1,10 @@
-import { Diamond, ShoppingBag, Truck, WhatsappLogo } from '@phosphor-icons/react';
+import { Diamond, Moped, ShoppingBag, WhatsappLogo } from '@phosphor-icons/react';
 
 const PASOS = [
   [Diamond, 'Elegí tus piezas', 'Mirá el catálogo completo'],
-  [ShoppingBag, 'Sumá al carrito', 'Te avisamos al instante'],
-  [Truck, 'Cargá tu envío', 'Código postal y dirección'],
-  [WhatsappLogo, 'Cerrá por WhatsApp', 'Con tu pedido ya armado'],
+  [ShoppingBag, 'Sumalas al carrito', 'Sin crear una cuenta'],
+  [Moped, 'Retirá o pedí Uber moto', 'En San Fernando del Valle'],
+  [WhatsappLogo, 'Pagá y avisanos', 'Mandás el comprobante por WhatsApp'],
 ];
 
 export default function Pasos() {

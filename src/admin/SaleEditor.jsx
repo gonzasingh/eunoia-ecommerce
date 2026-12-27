@@ -3,7 +3,9 @@ import { Plus, Trash } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import { CARD_FACTOR, PAY_METHODS } from '../utils/constants';
 import { formatDate, fromInputDate, money0, toInputDate } from '../utils/format';
+import { describirEntrega } from '../utils/checkout';
 import { stockChanges } from '../utils/stock';
+import { mostrarTelefono } from '../utils/whatsapp';
 import { deleteOrder, updateOrder } from '../services/orders';
 import { computeCash, orderStatus } from './money';
 import Dialog, { useDialog } from './Dialog';
@@ -35,6 +37,7 @@ function SaleForm({ order, orders, movements, cash, products }) {
     pays: (order.pays || []).map((p) => ({ ...p, key: nextKey.current++ })),
   }));
 
+  const entrega = describirEntrega(order.customer);
   const nombreDe = (id, fallback) => products.find((p) => p.id === id)?.name || fallback;
   const setItem = (idx, k) => (e) =>
     setF((s) => ({ ...s, items: s.items.map((i, n) => (n === idx ? { ...i, [k]: e.target.value } : i)) }));
@@ -96,7 +99,7 @@ function SaleForm({ order, orders, movements, cash, products }) {
 
       <fieldset className="grupo">
         <legend className="grupo__titulo">Datos</legend>
-        <div className="campos">
+        <div className="campos campos--2">
           <Campo label="Cliente">
             <input value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value }))} />
           </Campo>
@@ -111,6 +114,9 @@ function SaleForm({ order, orders, movements, cash, products }) {
             </Campo>
           )}
         </div>
+        {(entrega || order.customer?.phone) && (
+          <p className="grupo__nota">{[entrega, mostrarTelefono(order.customer?.phone)].filter(Boolean).join(' · ')}</p>
+        )}
       </fieldset>
 
       <fieldset className="grupo">

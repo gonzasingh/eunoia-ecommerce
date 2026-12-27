@@ -20,6 +20,19 @@
   --r-control: 12px;
   --r-card: 20px;
   --r-panel: 28px;
+  --superficie: color-mix(in srgb, var(--card) 68%, transparent);
+  --hundido: color-mix(in srgb, var(--ink) 6%, transparent);
+  --borde: color-mix(in srgb, var(--ink) 11%, transparent);
+  --filo: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(30 34 42 / 0.04), 0 10px 24px -18px rgb(30 34 42 / 0.28);
+  --vidrio-fondo: color-mix(in srgb, var(--card) 46%, transparent);
+  --vidrio-denso: color-mix(in srgb, var(--bg) 90%, transparent);
+  --vidrio-luz: 0.95;
+  --vidrio-brillo: 0.5;
+  --vidrio-sombra: 0.3;
+  --ambiente-1: rgb(205 213 226 / 0.62);
+  --ambiente-2: rgb(222 217 226 / 0.55);
+  --ambiente-3: rgb(208 219 222 / 0.5);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -41,6 +54,18 @@
     --pa: #e0aa45;
     --d: #e07872;
     --ago: #6b7280;
+    --superficie: color-mix(in srgb, #fff 5.5%, transparent);
+    --hundido: rgb(255 255 255 / 0.06);
+    --borde: rgb(255 255 255 / 0.11);
+    --filo: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 14px 28px -20px rgb(0 0 0 / 0.8);
+    --vidrio-fondo: color-mix(in srgb, var(--card) 72%, transparent);
+    --vidrio-denso: color-mix(in srgb, var(--bg) 90%, transparent);
+    --vidrio-luz: 0.36;
+    --vidrio-brillo: 0.12;
+    --vidrio-sombra: 0.7;
+    --ambiente-1: rgb(88 100 122 / 0.28);
+    --ambiente-2: rgb(98 86 108 / 0.2);
+    --ambiente-3: rgb(70 96 102 / 0.2);
     color-scheme: dark;
   }
 }
@@ -60,6 +85,18 @@
   --pa: #e0aa45;
   --d: #e07872;
   --ago: #6b7280;
+  --superficie: color-mix(in srgb, #fff 5.5%, transparent);
+  --hundido: rgb(255 255 255 / 0.06);
+  --borde: rgb(255 255 255 / 0.11);
+  --filo: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 14px 28px -20px rgb(0 0 0 / 0.8);
+  --vidrio-fondo: color-mix(in srgb, var(--card) 72%, transparent);
+  --vidrio-denso: color-mix(in srgb, var(--bg) 90%, transparent);
+  --vidrio-luz: 0.36;
+  --vidrio-brillo: 0.12;
+  --vidrio-sombra: 0.7;
+  --ambiente-1: rgb(88 100 122 / 0.28);
+  --ambiente-2: rgb(98 86 108 / 0.2);
+  --ambiente-3: rgb(70 96 102 / 0.2);
   color-scheme: dark;
 }
 
@@ -86,6 +123,26 @@ body {
   color: var(--ink);
   font: 400 16px/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  accent-color: var(--acc);
+  caret-color: var(--acc);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  background: radial-gradient(60% 46% at 8% 4%, var(--ambiente-1), transparent 70%),
+    radial-gradient(54% 42% at 100% 34%, var(--ambiente-2), transparent 72%),
+    radial-gradient(70% 44% at 26% 100%, var(--ambiente-3), transparent 72%);
+  pointer-events: none;
+}
+
+::selection {
+  background: var(--acc);
+  color: var(--accT);
 }
 
 img {
@@ -186,10 +243,21 @@ code {
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--mist);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: var(--r-control);
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
   transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select):focus-visible {
+  border-color: var(--acc);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+
+::placeholder {
+  color: var(--mute);
+  opacity: 1;
 }
 
 :where(input, select):disabled {
@@ -250,8 +318,9 @@ input[type='file']::file-selector-button {
 }
 
 .btn.o {
-  border-color: var(--mist);
-  background: var(--card);
+  border-color: var(--borde);
+  background: var(--superficie);
+  box-shadow: var(--filo);
   color: var(--ink);
 }
 
@@ -342,6 +411,27 @@ input[type='file']::file-selector-button {
 .campo__ayuda {
   color: var(--mute);
   font-size: 13px;
+}
+
+.campo__error {
+  color: var(--d);
+  font-size: 14px;
+  animation: aparecer 200ms var(--ease-out);
+}
+
+.campo [aria-invalid='true'] {
+  border-color: var(--d);
+}
+
+.campo [aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--d) 22%, transparent);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
 }
 
 .acceso {

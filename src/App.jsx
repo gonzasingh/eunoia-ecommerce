@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { IconContext } from '@phosphor-icons/react';
 import { firebaseReady } from './firebase';
@@ -8,24 +8,18 @@ import { CartProvider } from './context/CartContext';
 import AnnouncementBar from './components/AnnouncementBar';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import Scroll from './components/Scroll';
 import Toast from './components/Toast';
 import Catalog from './pages/Catalog';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
+import Pedido from './pages/Pedido';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 
 const Admin = lazy(() => import('./admin/Admin'));
 
 const ICON_DEFAULTS = { size: '1em', color: 'currentColor', weight: 'regular', mirrored: false, 'aria-hidden': true };
-
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
-}
 
 function SetupNotice() {
   return (
@@ -50,21 +44,24 @@ export default function App() {
       <ProductsProvider>
         <CartProvider>
           <IconContext.Provider value={ICON_DEFAULTS}>
-            <ScrollToTop />
+            <Scroll />
             {!enPanel && <AnnouncementBar />}
             <Header />
             <main className="w">
-              <Suspense fallback={<p className="empty" role="status">Cargando…</p>}>
-                <Routes>
-                  <Route path="/" element={<Catalog />} />
-                  <Route path="/category/:categoryId" element={<Catalog />} />
-                  <Route path="/item/:id" element={<ProductDetail />} />
-                  <Route path="/cart" element={<Cart />} />
-                  <Route path="/ingresar" element={<Login />} />
-                  <Route path="/socios/*" element={<Admin />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
+              <div className="pagina" key={enPanel ? 'socios' : pathname}>
+                <Suspense fallback={<p className="empty" role="status">Cargando…</p>}>
+                  <Routes>
+                    <Route path="/" element={<Catalog />} />
+                    <Route path="/category/:categoryId" element={<Catalog />} />
+                    <Route path="/item/:id" element={<ProductDetail />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/pedido" element={<Pedido />} />
+                    <Route path="/ingresar" element={<Login />} />
+                    <Route path="/socios/*" element={<Admin />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </div>
             </main>
             {!enPanel && <Footer />}
             <Toast />

@@ -1,8 +1,11 @@
 .ann {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
   padding: 8px 12px;
-  background: var(--sand);
+  background: var(--hundido);
   font-size: 14px;
-  text-align: center;
+  white-space: nowrap;
 }
 
 .ann a {
@@ -14,10 +17,6 @@
 }
 
 .navbar {
-  --vidrio-fondo: color-mix(in srgb, var(--card) 46%, transparent);
-  --vidrio-luz: 0.95;
-  --vidrio-brillo: 0.5;
-  --vidrio-sombra: 0.3;
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 20;
@@ -368,7 +367,22 @@
   }
 }
 
+@media (max-width: 640px) {
+  .ann {
+    gap: 18px;
+  }
+
+  .ann a {
+    display: none;
+  }
+}
+
 @media (max-width: 380px) {
+  .ann {
+    gap: 12px;
+    font-size: 13px;
+  }
+
   .navbar {
     padding: 8px 8px 0;
   }
@@ -394,25 +408,11 @@
   :root:not([data-theme='light']) .flogo {
     filter: invert(1);
   }
-
-  :root:not([data-theme='light']) .navbar {
-    --vidrio-fondo: color-mix(in srgb, var(--card) 42%, transparent);
-    --vidrio-luz: 0.36;
-    --vidrio-brillo: 0.12;
-    --vidrio-sombra: 0.7;
-  }
 }
 
 :root[data-theme='dark'] .navbar__logo,
 :root[data-theme='dark'] .flogo {
   filter: invert(1);
-}
-
-:root[data-theme='dark'] .navbar {
-  --vidrio-fondo: color-mix(in srgb, var(--card) 42%, transparent);
-  --vidrio-luz: 0.36;
-  --vidrio-brillo: 0.12;
-  --vidrio-sombra: 0.7;
 }
 
 @media (prefers-reduced-transparency: reduce) {

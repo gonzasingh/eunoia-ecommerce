@@ -7,17 +7,20 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 
 **Tienda pública**
 - Catálogo con categorías, buscador y ficha de cada joya (botón **Ver** con foto grande).
-- Solo se muestran las joyas con stock: lo que se vende desaparece solo.
+- En la ficha, **Consultar por esta joya** abre WhatsApp con el nombre y el enlace ya escritos.
+- Solo se muestran las joyas con stock: lo que se vende desaparece solo. Si alguien abre el enlace de una joya agotada,
+  la ve igual y puede preguntar si vuelve.
+- Al compartir una joya por WhatsApp o Instagram, el enlace muestra su foto, nombre y precio.
 - Aviso "¡Agregado al carrito!" al sumar una joya. El carrito se guarda en el navegador.
-- Página de carrito con **Resumen**: datos de envío (código postal, provincia, localidad, dirección),
-  método de pago (transferencia o tarjeta +15%), costo de envío de Andreani según la provincia
-  y entrega estimada de 4 días hábiles.
-- **Finalizar compra** solo se habilita cuando todos los campos están completos. Guarda el pedido en
-  Firestore y abre WhatsApp con el carrito y los datos de envío ya escritos.
+- Carrito: el cliente elige **Retiro en el local** (gratis) o **Uber moto** (lo paga el cliente, se coordina por WhatsApp) y deja
+  nombre y WhatsApp. La dirección se pide solo para el Uber. Paga por transferencia o con tarjeta (+15%).
+- **Hacer pedido** guarda el pedido en Firestore y muestra el total, el alias con botón para copiarlo y otro para mandar el
+  comprobante por WhatsApp. Esa pantalla queda guardada 7 días en el celular del cliente, por si sale a la app del banco.
 
 **Panel de socios** (`/socios`, solo Kiara y Matías)
 - **Ventas**: semáforo (disponible / vendido / venta parcial / en deuda), cobros parciales con su medio
-  de pago, pedidos web pendientes de confirmar, agrupado por semana (por ejemplo `02/11/2026 a 08/11/2026`).
+  de pago, agrupado por semana (por ejemplo `02/11/2026 a 08/11/2026`). Los pedidos web por confirmar aparecen arriba de todo, con
+  la entrega elegida, el teléfono y el botón **Escribirle**, que abre el WhatsApp del cliente.
   Tocando una venta se edita (cliente, fecha, cantidades, precios, cobros y medio de pago) o se elimina:
   si estaba confirmada, las joyas vuelven al stock.
 - **Stock**: lotes (crear, renombrar, eliminar), alta de joyas con foto, venta fuera de la web, filtros por
@@ -36,7 +39,8 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 | `/` | Inicio y catálogo |
 | `/category/:categoryId` | Categoría (`anillos`, `aros`, `argollas`, `collares`, `pulseras`, `charms`) |
 | `/item/:id` | Ficha de una joya |
-| `/cart` | Carrito, datos de envío y finalizar compra |
+| `/cart` | Carrito, entrega, datos y forma de pago |
+| `/pedido` | Pedido recibido: alias, monto y envío del comprobante |
 | `/ingresar` | Login de socios |
 | `/socios` | Panel, sección Ventas |
 | `/socios/stock` | Panel, sección Stock |
@@ -45,7 +49,8 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 
 ## Cómo funciona el stock
 
-1. El cliente finaliza la compra: se crea un **pedido web "pendiente"** y se abre WhatsApp. El stock **no** se descuenta todavía.
+1. El cliente toca **Hacer pedido**: se crea un **pedido web "pendiente"** y ve el alias para pagar. El stock **no** se descuenta todavía.
+   El pedido queda en **Ventas** aunque el cliente nunca mande el WhatsApp.
 2. Cuando Kiara o Matías confirman el pedido en **Ventas** (botón *Confirmar y descontar stock*), el stock se descuenta
    y la joya deja de mostrarse si llegó a 0. Esto lo hace el panel y no el cliente, para que nadie desde afuera pueda tocar el stock.
 3. Las ventas por Instagram u otros medios se cargan en **Stock > Venta fuera de la web** y descuentan al instante.
@@ -56,6 +61,7 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 
 ```
 eunoia-ecommerce/
+├── api/                   vista previa de cada joya al compartir su enlace (funciones de Vercel)
 ├── public/img/            logos, íconos y fotos de las joyas (42 con foto previa)
 ├── public/banners.json    banners originales: se muestran hasta que se carguen desde el panel
 ├── scripts/
@@ -66,11 +72,11 @@ eunoia-ecommerce/
 │   ├── components/        encabezado (navbar), carrusel, paso a paso de compra, tarjetas, aviso, pie
 │   ├── context/           sesión, catálogo y carrito
 │   ├── hooks/             suscripción en tiempo real a Firestore
-│   ├── pages/             catálogo, ficha, carrito, login
+│   ├── pages/             catálogo, ficha, carrito, pedido, login
 │   ├── services/          lectura y escritura en Firestore (productos, pedidos, caja, banners)
-│   ├── utils/             formato, envío, checkout, fotos
+│   ├── utils/             formato, checkout, WhatsApp, fotos
 │   ├── firebase.js        conexión a Firebase
-│   └── styles/            estilos de la tienda (base, navbar, banner, pasos, tienda)
+│   └── styles/            estilos de la tienda (base, vidrio, navbar, banner, pasos, tienda)
 ├── firestore.rules        reglas de seguridad
 ├── vercel.json            rutas de la app de una sola página
 └── .env.example           variables de entorno
@@ -175,8 +181,9 @@ Después de `npm install` aparece `package-lock.json`: dejalo en el repositorio.
 
 - [ ] La tienda carga con los productos y las fotos.
 - [ ] Sumás una joya y aparece el aviso "¡Agregado al carrito!".
-- [ ] En el carrito, **Finalizar compra** sigue apagado hasta completar todos los campos.
-- [ ] Hacés un pedido de prueba: se abre WhatsApp con el mensaje y el pedido aparece en **Ventas** como pendiente.
+- [ ] En el carrito, **Hacer pedido** marca en rojo lo que falta completar.
+- [ ] Hacés un pedido de prueba: ves el alias, **Enviar comprobante** abre WhatsApp y el pedido aparece en **Ventas** por confirmar.
+- [ ] Te mandás por WhatsApp el enlace de una joya y aparece con su foto y su precio.
 - [ ] Entrás con Kiara y con Matías a `/ingresar` y ves Ventas, Stock y Caja.
 - [ ] Confirmás el pedido de prueba: el stock baja. Después **cancelalo o eliminá la joya de prueba** si hace falta.
 - [ ] En un celular, la tienda se ve bien.
@@ -199,8 +206,10 @@ Después de `npm install` aparece `package-lock.json`: dejalo en el repositorio.
 
 | Qué querés cambiar | Dónde |
 |---|---|
-| Tarifas de envío de Andreani y zonas | `src/utils/shipping.js` |
-| Recargo de tarjeta (15%) y días de entrega | `src/utils/constants.js` |
+| Dirección del local, alias y titular | `src/utils/constants.js` (`LOCAL` y `CUENTA`) |
+| Textos de retiro y Uber moto | `src/utils/constants.js` (`ENTREGAS`) |
+| Recargo de tarjeta (15%) | `src/utils/constants.js` |
+| Imagen al compartir la tienda | `public/img/compartir.jpg` |
 | Número de WhatsApp o Instagram | variables `VITE_WHATSAPP` y `VITE_INSTAGRAM` |
 | Mails de los socios | `VITE_ADMIN_EMAILS` **y** los UID en `firestore.rules` |
 | Colores y tipografías | variables CSS al principio de `src/styles/base.css` |
@@ -264,7 +273,7 @@ o agregá paginación al catálogo.
 - Las reglas de `firestore.rules` son las que protegen los datos. Lo que se ve u oculta en pantalla es solo comodidad.
 - Cualquiera puede **leer** el catálogo y los banners, y **crear** un pedido web "pendiente" (con datos validados). Nadie más puede escribir
   productos, stock, costos, cobros ni movimientos de caja.
-- Los pedidos (con nombre y dirección de los clientes), los costos y la caja solo los leen Kiara y Matías.
+- Los pedidos (con nombre, teléfono y dirección de los clientes), los costos y la caja solo los leen Kiara y Matías.
 - Usá contraseñas fuertes y distintas, y cambialas en Authentication si alguna vez se compartió por chat.
 - Cualquiera podría mandar pedidos falsos: no descuentan stock hasta que un socio los confirma, y se pueden cancelar desde Ventas.
 
@@ -279,4 +288,5 @@ o agregá paginación al catálogo.
 | En Socios > Banners: "Firestore no te dejó leer los banners" | Falta publicar las reglas nuevas de `firestore.rules` (Firebase > Firestore > Reglas > Publicar). |
 | La tienda carga pero sin productos | No corriste `npm run seed`, o las reglas no permiten leer `products`. |
 | Error 404 al recargar `/cart` en Vercel | Verificá que `vercel.json` esté en la raíz del repositorio. |
+| Un enlace compartido muestra la foto o el precio viejo | WhatsApp guarda la vista previa un tiempo. Agregá `?v=2` al final del enlace para que la vuelva a pedir. |
 | Las fotos del catálogo no se ven | Las carpetas `public/img` deben estar en el repositorio (`git add public`). |

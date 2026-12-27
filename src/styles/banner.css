@@ -3,7 +3,7 @@
 }
 
 .banner--cargando {
-  min-height: 430px;
+  min-height: clamp(400px, 45vw, 577px);
   border-radius: var(--r-panel);
   background: var(--sand);
   opacity: 0.6;
@@ -186,9 +186,10 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--mist);
+  border: 1px solid var(--borde);
   border-radius: 50%;
-  background: var(--card);
+  background: var(--superficie);
+  box-shadow: var(--filo);
   color: var(--ink);
   transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
@@ -243,7 +244,7 @@
   }
 
   .banner--cargando {
-    min-height: 520px;
+    min-height: 557px;
   }
 
   .banner__slide {

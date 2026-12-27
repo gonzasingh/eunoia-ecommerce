@@ -36,8 +36,10 @@
   width: 72px;
   height: 72px;
   margin-bottom: 12px;
+  border: 1px solid var(--borde);
   border-radius: 50%;
-  background: var(--sand);
+  background: color-mix(in srgb, var(--card) 72%, var(--sand));
+  box-shadow: var(--filo);
   color: var(--ink);
 }
 

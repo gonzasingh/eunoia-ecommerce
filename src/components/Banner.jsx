@@ -7,6 +7,8 @@ import { themeClasses, themeStyle } from '../utils/bannerTheme';
 const INTERVAL_MS = 6000;
 const SWIPE_THRESHOLD_PX = 50;
 
+let ultimos = null;
+
 export function SlideLink({ href, className, children }) {
   if (href.startsWith('/')) {
     return (
@@ -73,7 +75,7 @@ export function Slide({ slide, label, active = true, eager = false }) {
 }
 
 export default function Banner() {
-  const [slides, setSlides] = useState(null);
+  const [slides, setSlides] = useState(ultimos);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [interacting, setInteracting] = useState(false);
@@ -82,9 +84,12 @@ export default function Banner() {
   useEffect(() => {
     const controller = new AbortController();
     getBanners(controller.signal)
-      .then(setSlides)
+      .then((nuevos) => {
+        ultimos = nuevos;
+        setSlides(nuevos);
+      })
       .catch((error) => {
-        if (error.name !== 'AbortError') setSlides([]);
+        if (error.name !== 'AbortError') setSlides((previos) => previos ?? []);
       });
     return () => controller.abort();
   }, []);
