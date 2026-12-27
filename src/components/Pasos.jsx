@@ -3,7 +3,7 @@ import { Diamond, Moped, ShoppingBag, WhatsappLogo } from '@phosphor-icons/react
 const PASOS = [
   [Diamond, 'Elegí tus piezas', 'Mirá el catálogo completo'],
   [ShoppingBag, 'Sumalas al carrito', 'Sin crear una cuenta'],
-  [Moped, 'Retirá o pedí Uber moto', 'En San Fernando del Valle'],
+  [Moped, 'Coordiná el retiro o envío', 'A domicilio con Uber en San Fernando del Valle'],
   [WhatsappLogo, 'Pagá y avisanos', 'Mandás el comprobante por WhatsApp'],
 ];
 

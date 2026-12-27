@@ -1,4 +1,4 @@
-import { WHATSAPP } from './constants';
+import { WHATSAPP } from './constants.js';
 
 const CARACTERISTICA_LOCAL = '383';
 

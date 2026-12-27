@@ -26,7 +26,7 @@ function ProductForm({ product, lots }) {
     e.preventDefault();
     const ok = await run(() =>
       updateProduct(
-        product.id,
+        product,
         {
           name: f.name.trim() || product.name,
           description: f.description.trim(),
@@ -51,11 +51,11 @@ function ProductForm({ product, lots }) {
               type="file"
               accept="image/*"
               disabled={busy}
-              onChange={(e) => e.target.files[0] && run(() => replacePhoto(product.id, e.target.files[0]))}
+              onChange={(e) => e.target.files[0] && run(() => replacePhoto(product, e.target.files[0]))}
             />
           </Campo>
           {hasPhoto && (
-            <button type="button" className="btn o btn--chico" disabled={busy} onClick={() => run(() => removePhoto(product.id))}>
+            <button type="button" className="btn o btn--chico" disabled={busy} onClick={() => run(() => removePhoto(product))}>
               Quitar foto
             </button>
           )}
@@ -106,7 +106,7 @@ function ProductForm({ product, lots }) {
                 type="button"
                 className="btn btn--peligro"
                 disabled={busy}
-                onClick={() => run(() => deleteProduct(product.id)).then((ok) => ok && close())}
+                onClick={() => run(() => deleteProduct(product)).then((ok) => ok && close())}
               >
                 Sí, eliminar
               </button>

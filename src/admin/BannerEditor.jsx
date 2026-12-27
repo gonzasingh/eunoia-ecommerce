@@ -197,7 +197,7 @@ function BannerForm({ banner, isLast }) {
       <fieldset className="grupo">
         <legend className="grupo__titulo">Visibilidad</legend>
         <label className="interruptor">
-          <input type="checkbox" checked={f.active} onChange={(e) => setF((s) => ({ ...s, active: e.target.checked }))} />
+          <input type="checkbox" role="switch" checked={f.active} onChange={(e) => setF((s) => ({ ...s, active: e.target.checked }))} />
           <span>Mostrar este banner en la tienda</span>
         </label>
         <div className="campos campos--2">
@@ -227,7 +227,7 @@ function BannerForm({ banner, isLast }) {
               type="button"
               className="btn btn--peligro"
               disabled={busy}
-              onClick={() => guardar.run(() => deleteBanner(banner.id)).then((ok) => ok && close())}
+              onClick={() => guardar.run(() => deleteBanner(banner)).then((ok) => ok && close())}
             >
               Sí, eliminar
             </button>

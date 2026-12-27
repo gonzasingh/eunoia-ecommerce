@@ -77,7 +77,7 @@ function LotsCard({ products, lots }) {
                 className="btn o btn--chico"
                 disabled={busy || n > 0 || lots.length < 2}
                 title={n ? 'Para eliminarlo tiene que estar vacío' : undefined}
-                onClick={() => run(() => deleteLot(l.id))}
+                onClick={() => run(() => deleteLot(l))}
               >
                 Eliminar
               </button>
@@ -314,18 +314,18 @@ export default function Stock({ products, lots }) {
                     type="number"
                     min="0"
                     defaultValue={p.cost}
-                    onBlur={(e) => Number(e.target.value) !== p.cost && run(() => saveCost(p.id, e.target.value))}
+                    onBlur={(e) => Number(e.target.value) !== p.cost && run(() => saveCost(p, e.target.value))}
                   />
                 </label>
                 <Tag c={p.stock > 0 ? 'az' : 'ago'}>{p.stock > 0 ? 'Disponible' : 'Agotado'}</Tag>
                 <div className="mini">
                   <span className="mini__rotulo">Stock</span>
                   <div className="stepper">
-                    <button className="stepper__boton" aria-label={`Restar uno a ${p.name}`} disabled={busy || p.stock < 1} onClick={() => run(() => adjustStock(p.id, -1))}>
+                    <button className="stepper__boton" aria-label={`Restar uno a ${p.name}`} disabled={busy || p.stock < 1} onClick={() => run(() => adjustStock(p, -1))}>
                       <Minus aria-hidden="true" />
                     </button>
                     <span className="stepper__valor">{p.stock}</span>
-                    <button className="stepper__boton" aria-label={`Sumar uno a ${p.name}`} disabled={busy} onClick={() => run(() => adjustStock(p.id, 1))}>
+                    <button className="stepper__boton" aria-label={`Sumar uno a ${p.name}`} disabled={busy} onClick={() => run(() => adjustStock(p, 1))}>
                       <Plus aria-hidden="true" />
                     </button>
                   </div>

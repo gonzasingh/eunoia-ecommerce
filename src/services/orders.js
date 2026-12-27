@@ -2,10 +2,13 @@ import { arrayUnion, collection, doc, runTransaction, setDoc, updateDoc, writeBa
 import { db } from '../firebase';
 import { CARD_FACTOR } from '../utils/constants';
 import { stockChanges } from '../utils/stock';
+import { cancelado, cobro, confirmado, deStock, medioAsignado, ventaEditada, ventaEliminada, ventaManual } from '../utils/avisos';
+import { avisarPedido, registrar } from './avisos';
 
 export async function createWebOrder(order) {
   const ref = doc(collection(db, 'orders'));
   await setDoc(ref, { ...order, createdAt: Date.now() });
+  avisarPedido(ref.id);
   return ref.id;
 }
 
@@ -22,36 +25,45 @@ async function stockWriter(tx, changes) {
     if (s.data().stock - delta < 0) throw new Error(`Sin stock suficiente de ${s.data().name}.`);
   });
   return () =>
-    snaps.forEach((s, k) => {
-      if (s.exists()) tx.update(refs[k], { stock: s.data().stock - changes[ids[k]] });
+    snaps.flatMap((s, k) => {
+      if (!s.exists()) return [];
+      const { name, stock } = s.data();
+      const ahora = stock - changes[ids[k]];
+      tx.update(refs[k], { stock: ahora });
+      return { nombre: name, antes: stock, ahora };
     });
 }
 
 export async function confirmOrder(orderId) {
-  await runTransaction(db, async (tx) => {
+  const [order, cambios] = await runTransaction(db, async (tx) => {
     const orderRef = doc(db, 'orders', orderId);
     const orderSnap = await tx.get(orderRef);
     if (!orderSnap.exists()) throw new Error('El pedido no existe.');
     const order = orderSnap.data();
     if (order.status !== 'pendiente') throw new Error('Este pedido ya fue procesado.');
     const write = await stockWriter(tx, stockChanges(order, { ...order, status: 'confirmado' }));
-    write();
     tx.update(orderRef, { status: 'confirmado', confirmedAt: Date.now() });
+    return [{ ...order, id: orderId }, write()];
   });
+  registrar(confirmado(order), ...deStock(cambios));
 }
 
-export const cancelOrder = (orderId) => updateDoc(doc(db, 'orders', orderId), { status: 'cancelado', cancelledAt: Date.now() });
+export async function cancelOrder(order) {
+  await updateDoc(doc(db, 'orders', order.id), { status: 'cancelado', cancelledAt: Date.now() });
+  registrar(cancelado(order));
+}
 
 export async function createManualSale({ customer, product, qty, method, paid, by }) {
   const orderRef = doc(collection(db, 'orders'));
-  await runTransaction(db, async (tx) => {
+  const [order, cambio] = await runTransaction(db, async (tx) => {
     const productRef = doc(db, 'products', product.id);
     const snap = await tx.get(productRef);
     if (!snap.exists() || snap.data().stock < qty) throw new Error(`Sin stock suficiente de ${product.name}.`);
-    tx.update(productRef, { stock: snap.data().stock - qty });
+    const antes = snap.data().stock;
+    tx.update(productRef, { stock: antes - qty });
     const total = product.price * qty;
     const amount = Math.min(paid, total);
-    tx.set(orderRef, {
+    const venta = {
       number: 'M' + Date.now().toString(36).toUpperCase().slice(-5),
       source: 'manual',
       status: 'confirmado',
@@ -63,12 +75,15 @@ export async function createManualSale({ customer, product, qty, method, paid, b
       total,
       pays: amount > 0 ? [{ amount, method, by, at: Date.now() }] : [],
       createdAt: Date.now(),
-    });
+    };
+    tx.set(orderRef, venta);
+    return [venta, { nombre: product.name, antes, ahora: antes - qty }];
   });
+  registrar(ventaManual(order), ...deStock([cambio]));
 }
 
 export async function updateOrder(orderId, { customerName, createdAt, status, items, pays }) {
-  await runTransaction(db, async (tx) => {
+  const [order, cambios] = await runTransaction(db, async (tx) => {
     const orderRef = doc(db, 'orders', orderId);
     const snap = await tx.get(orderRef);
     if (!snap.exists()) throw new Error('La venta ya no existe.');
@@ -94,32 +109,38 @@ export async function updateOrder(orderId, { customerName, createdAt, status, it
       patch.customerTotal = subtotal * (before.paymentMethod === 'tarjeta' ? CARD_FACTOR : 1) + shipping;
     }
     const write = await stockWriter(tx, stockChanges(before, { ...before, ...patch }));
-    write();
     tx.update(orderRef, patch);
+    return [{ ...before, ...patch, id: orderId }, write()];
   });
+  registrar(ventaEditada(order), ...deStock(cambios));
 }
 
 export async function deleteOrder(orderId) {
-  await runTransaction(db, async (tx) => {
+  const eliminada = await runTransaction(db, async (tx) => {
     const orderRef = doc(db, 'orders', orderId);
     const snap = await tx.get(orderRef);
-    if (!snap.exists()) return;
+    if (!snap.exists()) return null;
     const order = snap.data();
     const write = await stockWriter(tx, stockChanges(order, { ...order, status: 'cancelado' }));
     write();
     tx.delete(orderRef);
+    return { ...order, id: orderId };
   });
+  if (eliminada) registrar(ventaEliminada(eliminada));
 }
 
-export const addPayment = (orderId, payment) =>
-  updateDoc(doc(db, 'orders', orderId), { pays: arrayUnion({ ...payment, at: Date.now() }) });
+export async function addPayment(order, payment) {
+  await updateDoc(doc(db, 'orders', order.id), { pays: arrayUnion({ ...payment, at: Date.now() }) });
+  registrar(cobro(order, payment));
+}
 
 export async function assignMethod(orders, method) {
   const batch = writeBatch(db);
-  orders.forEach((o) => {
-    if (!(o.pays || []).some((p) => p.method === 'sin_asignar')) return;
+  const faltan = orders.filter((o) => (o.pays || []).some((p) => p.method === 'sin_asignar'));
+  faltan.forEach((o) => {
     const pays = o.pays.map((p) => (p.method === 'sin_asignar' ? { ...p, method } : p));
     batch.update(doc(db, 'orders', o.id), { pays });
   });
   await batch.commit();
+  if (faltan.length) registrar(medioAsignado(faltan.length, method));
 }

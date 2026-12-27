@@ -1,5 +1,7 @@
 import { collection, deleteDoc, doc, getDocs, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase';
+import { banner as avisoDeBanner } from '../utils/avisos';
+import { registrar } from './avisos';
 import { THEMES, isHexColor } from '../utils/bannerTheme';
 
 // Los banners viven en la colección "banners" de Firestore y se editan desde el panel de socios.
@@ -145,27 +147,28 @@ const fieldsOf = (b) => {
   };
 };
 
-async function write(promise) {
+async function write(promise, titulo, detalle) {
   try {
     await promise;
+    registrar(avisoDeBanner(titulo, detalle));
   } finally {
     clearBannersCache();
   }
 }
 
 export const createBanner = (banner) =>
-  write(setDoc(doc(collection(db, 'banners')), { ...fieldsOf(banner), order: Date.now(), createdAt: Date.now(), updatedAt: Date.now() }));
+  write(setDoc(doc(collection(db, 'banners')), { ...fieldsOf(banner), order: Date.now(), createdAt: Date.now(), updatedAt: Date.now() }), 'Banner nuevo', banner.title);
 
 export const updateBanner = (id, banner) =>
-  write(updateDoc(doc(db, 'banners', id), { ...fieldsOf(banner), updatedAt: Date.now() }));
+  write(updateDoc(doc(db, 'banners', id), { ...fieldsOf(banner), updatedAt: Date.now() }), 'Banner editado', banner.title);
 
-export const deleteBanner = (id) => write(deleteDoc(doc(db, 'banners', id)));
+export const deleteBanner = (banner) => write(deleteDoc(doc(db, 'banners', banner.id)), 'Banner eliminado', banner.title);
 
 // Guarda el orden del carrusel: recibe los ids en el orden en que tienen que aparecer.
 export function reorderBanners(ids) {
   const batch = writeBatch(db);
   ids.forEach((id, i) => batch.update(doc(db, 'banners', id), { order: i }));
-  return write(batch.commit());
+  return write(batch.commit(), 'Banners en otro orden', 'Cambió el orden del carrusel');
 }
 
 // Copia a Firestore los banners que hoy muestra la tienda (banners.json o VITE_BANNERS_URL),
@@ -182,6 +185,6 @@ export async function importLegacyBanners() {
   slides.forEach((s, i) => {
     batch.set(doc(collection(db, 'banners')), { ...fieldsOf(s), order: now + i, createdAt: now, updatedAt: now });
   });
-  await write(batch.commit());
+  await write(batch.commit(), 'Banners cargados', `Se copiaron ${slides.length} al panel`);
   return slides.length;
 }

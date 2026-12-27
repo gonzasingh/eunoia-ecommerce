@@ -1,7 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useLayoutEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { IconContext } from '@phosphor-icons/react';
 import { firebaseReady } from './firebase';
+import { usarManifiesto } from './utils/instalar';
 import { AuthProvider } from './context/AuthContext';
 import { ProductsProvider } from './context/ProductsContext';
 import { CartProvider } from './context/CartContext';
@@ -36,6 +37,8 @@ function SetupNotice() {
 export default function App() {
   const { pathname } = useLocation();
   const enPanel = pathname.startsWith('/socios');
+
+  useLayoutEffect(() => usarManifiesto(enPanel ? '/socios.webmanifest' : '/tienda.webmanifest'), [enPanel]);
 
   if (!firebaseReady) return <SetupNotice />;
 

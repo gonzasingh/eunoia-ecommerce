@@ -100,7 +100,7 @@ export default function ProductDetail() {
               </li>
               <li>
                 <Moped aria-hidden="true" />
-                <span>Uber moto en San Fernando del Valle</span>
+                <span>Uber envíos en San Fernando del Valle</span>
               </li>
             </ul>
           )}

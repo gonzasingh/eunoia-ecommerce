@@ -12,6 +12,7 @@ const NAV_PANEL = [
   ['/socios/stock', 'Stock', false],
   ['/socios/caja', 'Caja', false],
   ['/socios/banners', 'Banners', false],
+  ['/socios/notificaciones', 'Notificaciones', false],
 ];
 
 const SCROLL_MIN = 8;
@@ -107,6 +108,8 @@ export default function Header() {
   };
 
   const salir = async () => {
+    const { soltarDispositivo } = await import('../admin/useNotificaciones');
+    await soltarDispositivo(user.uid).catch(() => {});
     await logout();
     navigate('/');
   };

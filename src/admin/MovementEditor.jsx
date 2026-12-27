@@ -55,7 +55,7 @@ function MovementForm({ movement, orders, movements, cash }) {
   }
 
   async function remove() {
-    if (await run(() => deleteMovement(movement.id))) close();
+    if (await run(() => deleteMovement(movement))) close();
   }
 
   return (

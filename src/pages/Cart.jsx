@@ -8,7 +8,7 @@ import Selector from '../components/Selector';
 import { useCart } from '../context/CartContext';
 import { createWebOrder } from '../services/orders';
 import { buildMessage, datosCliente, newOrderNumber, validar } from '../utils/checkout';
-import { CARD_FACTOR, LOCAL } from '../utils/constants';
+import { CARD_FACTOR, ENTREGAS, LOCAL } from '../utils/constants';
 import { money } from '../utils/format';
 import { guardarPedido, leerPedido } from '../utils/ultimoPedido';
 import { enlaceWhatsapp } from '../utils/whatsapp';
@@ -19,7 +19,7 @@ const ESPERA_MS = 12000;
 
 const ENTREGA = [
   { value: 'retiro', nombre: 'Retiro en el local', detalle: 'Gratis', Icono: Storefront },
-  { value: 'uber', nombre: 'Uber moto', detalle: 'A tu casa, lo coordinamos', Icono: Moped },
+  { value: 'uber', nombre: ENTREGAS.uber, detalle: 'A tu casa, lo coordinamos', Icono: Moped },
 ];
 const PAGO = [
   { value: 'transferencia', nombre: 'Transferencia', detalle: 'Sin recargo' },
@@ -214,7 +214,7 @@ export default function Cart() {
           <dl className="cierre__detalle">
             <div className="ln"><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
             {form.pm === 'tarjeta' && <div className="ln"><dt>Recargo por tarjeta</dt><dd>{money(total - subtotal)}</dd></div>}
-            <div className="ln"><dt>{form.en === 'retiro' ? 'Retiro en el local' : 'Uber moto'}</dt><dd>{form.en === 'retiro' ? 'Gratis' : 'A coordinar'}</dd></div>
+            <div className="ln"><dt>{ENTREGAS[form.en]}</dt><dd>{form.en === 'retiro' ? 'Gratis' : 'A coordinar'}</dd></div>
           </dl>
           {error && (
             <p className="cierre__error" role="alert">

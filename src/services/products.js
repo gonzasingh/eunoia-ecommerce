@@ -1,5 +1,7 @@
 import { collection, doc, getDoc, writeBatch, updateDoc, increment } from 'firebase/firestore';
 import { db } from '../firebase';
+import { deStock, joya } from '../utils/avisos';
+import { registrar, registrarAlTerminar } from './avisos';
 import { THUMB_VERSION, makePhoto, makeThumbFrom } from '../utils/image';
 
 export async function createProduct({ name, category, price, cost, stock, lot, photoFile }) {
@@ -29,31 +31,38 @@ export async function createProduct({ name, category, price, cost, stock, lot, p
   batch.set(ref, data);
   batch.set(doc(db, 'costs', ref.id), { cost: Number(cost) || 0 });
   await batch.commit();
+  registrar(joya('Joya nueva', data.name));
   return ref.id;
 }
 
-export async function updateProduct(id, patch, cost) {
+export async function updateProduct({ id, stock }, patch, cost) {
   const batch = writeBatch(db);
   batch.update(doc(db, 'products', id), { ...patch, updatedAt: Date.now() });
-  if (cost !== undefined) batch.set(doc(db, 'costs', id), { cost: Number(cost) || 0 });
+  batch.set(doc(db, 'costs', id), { cost: Number(cost) || 0 });
   await batch.commit();
+  registrar(joya('Joya editada', patch.name), ...deStock([{ nombre: patch.name, antes: stock, ahora: patch.stock }]));
 }
 
-export const saveCost = (id, cost) => writeBatch(db).set(doc(db, 'costs', id), { cost: Number(cost) || 0 }).commit();
+export async function saveCost({ id, name }, cost) {
+  await writeBatch(db).set(doc(db, 'costs', id), { cost: Number(cost) || 0 }).commit();
+  registrar(joya('Costo actualizado', name));
+}
 
-export async function replacePhoto(id, file) {
+export async function replacePhoto({ id, name }, file) {
   const { full, thumb } = await makePhoto(file);
   const batch = writeBatch(db);
   batch.set(doc(db, 'productImages', id), { data: full });
   batch.update(doc(db, 'products', id), { thumb, image: null, photoFull: true, thumbV: THUMB_VERSION, updatedAt: Date.now() });
   await batch.commit();
+  registrar(joya('Foto nueva', name));
 }
 
-export async function removePhoto(id) {
+export async function removePhoto({ id, name }) {
   const batch = writeBatch(db);
   batch.delete(doc(db, 'productImages', id));
   batch.update(doc(db, 'products', id), { thumb: null, image: null, photoFull: false, thumbV: null, updatedAt: Date.now() });
   await batch.commit();
+  registrar(joya('Foto quitada', name));
 }
 
 export const needsNewThumb = (p) => Boolean(p.photoFull) && p.thumbV !== THUMB_VERSION;
@@ -71,12 +80,19 @@ export async function rebuildThumbs(list, onProgress = () => {}) {
   }
 }
 
-export async function deleteProduct(id) {
+export async function deleteProduct({ id, name }) {
   const batch = writeBatch(db);
   batch.delete(doc(db, 'products', id));
   batch.delete(doc(db, 'costs', id));
   batch.delete(doc(db, 'productImages', id));
   await batch.commit();
+  registrar(joya('Joya eliminada', name));
 }
 
-export const adjustStock = (id, delta) => updateDoc(doc(db, 'products', id), { stock: increment(delta) });
+export async function adjustStock({ id, name, stock }, delta) {
+  await updateDoc(doc(db, 'products', id), { stock: increment(delta) });
+  registrarAlTerminar(id, { nombre: name, antes: stock, ahora: stock + delta }, (cambio) => {
+    const avisos = deStock([cambio]);
+    return avisos.length ? avisos : [joya(`Stock en ${cambio.ahora}`, name)];
+  });
+}

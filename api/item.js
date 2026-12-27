@@ -10,7 +10,7 @@ export async function GET(request) {
 
   const precio = p && `$${p.price.toLocaleString('es-AR')}`;
   const titulo = p ? `${p.name} · ${precio}` : 'eunoia. | Joyas en Plata 925';
-  const estado = p && p.stock <= 0 ? 'Sin stock por ahora.' : 'Retiro gratis o Uber moto en San Fernando del Valle de Catamarca.';
+  const estado = p && p.stock <= 0 ? 'Sin stock por ahora.' : 'Retiro gratis o Uber envíos en San Fernando del Valle de Catamarca.';
   const texto = [p?.description && `${p.description}.`, estado].filter(Boolean).join(' ');
   const url = p ? `${origen}/item/${id}` : origen;
   const foto = p ? `${origen}/api/foto?id=${id}` : `${origen}/img/compartir.jpg`;

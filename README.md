@@ -12,7 +12,7 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
   la ve igual y puede preguntar si vuelve.
 - Al compartir una joya por WhatsApp o Instagram, el enlace muestra su foto, nombre y precio.
 - Aviso "¡Agregado al carrito!" al sumar una joya. El carrito se guarda en el navegador.
-- Carrito: el cliente elige **Retiro en el local** (gratis) o **Uber moto** (lo paga el cliente, se coordina por WhatsApp) y deja
+- Carrito: el cliente elige **Retiro en el local** (gratis) o **Uber envíos** (lo paga el cliente, se coordina por WhatsApp) y deja
   nombre y WhatsApp. La dirección se pide solo para el Uber. Paga por transferencia o con tarjeta (+15%).
 - **Hacer pedido** guarda el pedido en Firestore y muestra el total, el alias con botón para copiarlo y otro para mandar el
   comprobante por WhatsApp. Esa pantalla queda guardada 7 días en el celular del cliente, por si sale a la app del banco.
@@ -31,6 +31,9 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
   siempre desde las ventas y los movimientos, así que al editar o eliminar la caja vuelve sola al valor correcto.
 - **Banners**: el carrusel del inicio. Se agregan, eliminan, ocultan y ordenan; de cada uno se edita la foto, el color de la
   tarjeta y los textos (título, texto de apoyo y botón), con vista previa en vivo.
+- **Notificaciones**: avisa cada pedido, venta, cobro, cambio de stock, movimiento de caja o banner. Cada tipo se prende y se apaga
+  por separado. Con el panel abierto caen como una gota desde arriba de la pantalla.
+- Se instala como app desde Chrome, con el logo de eunoia.
 
 ## Rutas
 
@@ -46,6 +49,7 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 | `/socios/stock` | Panel, sección Stock |
 | `/socios/caja` | Panel, sección Caja |
 | `/socios/banners` | Panel, sección Banners (carrusel del inicio) |
+| `/socios/notificaciones` | Panel, sección Notificaciones |
 
 ## Cómo funciona el stock
 
@@ -61,7 +65,9 @@ Hecho con **React + Vite**, **Firebase** (Firestore + Authentication) y desplega
 
 ```
 eunoia-ecommerce/
-├── api/                   vista previa de cada joya al compartir su enlace (funciones de Vercel)
+├── api/                   vista previa al compartir una joya y envío de notificaciones (funciones de Vercel)
+├── public/sw.js           recibe las notificaciones con la app cerrada
+├── public/*.webmanifest   datos para instalar la tienda y el panel como app
 ├── public/img/            logos, íconos y fotos de las joyas (42 con foto previa)
 ├── public/banners.json    banners originales: se muestran hasta que se carguen desde el panel
 ├── scripts/
@@ -207,7 +213,7 @@ Después de `npm install` aparece `package-lock.json`: dejalo en el repositorio.
 | Qué querés cambiar | Dónde |
 |---|---|
 | Dirección del local, alias y titular | `src/utils/constants.js` (`LOCAL` y `CUENTA`) |
-| Textos de retiro y Uber moto | `src/utils/constants.js` (`ENTREGAS`) |
+| Textos de retiro y Uber envíos | `src/utils/constants.js` (`ENTREGAS`) |
 | Recargo de tarjeta (15%) | `src/utils/constants.js` |
 | Imagen al compartir la tienda | `public/img/compartir.jpg` |
 | Número de WhatsApp o Instagram | variables `VITE_WHATSAPP` y `VITE_INSTAGRAM` |
@@ -247,6 +253,30 @@ Además se pueden **agregar** (hasta 10), **eliminar** (con confirmación) y **o
 Mientras no haya ningún banner cargado (o si Firestore no se puede leer), la tienda muestra los banners originales de
 `public/banners.json` y, si tampoco se pudiera leer, una diapositiva de respaldo, para que el inicio nunca quede sin banner.
 Por eso, si se **elimina** el último banner, vuelven a verse los originales: para ocultar el carrusel hay que **desactivar** los banners.
+
+## Instalar como app
+
+En Chrome aparece **Instalar** en la barra de direcciones (en Android, en el menú de los tres puntos). La tienda y el panel se instalan
+por separado: desde la tienda queda **eunoia.**, y desde `/socios` queda **eunoia socios**, que abre directo en Ventas. El panel también
+tiene el botón en **Socios > Notificaciones**. En iPhone: Safari > Compartir > **Agregar a inicio**.
+
+## Notificaciones
+
+En **Socios > Notificaciones** se prenden para ese dispositivo y se elige qué avisar. Cada socio lo hace en su celular y en su computadora.
+Lo que hace uno le llega al otro; los pedidos de la página y las joyas que se agotan les llegan a los dos.
+
+Con el panel abierto funcionan sin configurar nada. Para que lleguen **con la app cerrada** hay que cargar una clave una sola vez:
+
+1. Firebase > **Configuración del proyecto > Cuentas de servicio > Generar nueva clave privada**. Se descarga un archivo `.json`.
+2. Vercel > el proyecto > **Settings > Environment Variables**: crear `FIREBASE_SERVICE_ACCOUNT` y pegar el contenido completo del archivo.
+3. **Deployments > Redeploy**. Los dispositivos que ya las tenían prendidas se conectan solos la próxima vez que se abre el panel.
+
+Esa clave da acceso total a la base: no se comparte ni se sube al repositorio, y no lleva el prefijo `VITE_`.
+
+- Los últimos 30 cambios quedan en `settings/avisos`. Los dispositivos, en `pushDevices`, y las claves con que se firman los avisos, en
+  `pushKeys` (se crean solas). A estas dos no se puede entrar desde el navegador.
+- Al cerrar sesión, ese dispositivo deja de recibir.
+- En iPhone solo funcionan con la app instalada.
 
 ## Fotos subidas desde el panel
 
@@ -289,4 +319,6 @@ o agregá paginación al catálogo.
 | La tienda carga pero sin productos | No corriste `npm run seed`, o las reglas no permiten leer `products`. |
 | Error 404 al recargar `/cart` en Vercel | Verificá que `vercel.json` esté en la raíz del repositorio. |
 | Un enlace compartido muestra la foto o el precio viejo | WhatsApp guarda la vista previa un tiempo. Agregá `?v=2` al final del enlace para que la vuelva a pedir. |
+| Las notificaciones solo llegan con el panel abierto | Falta `FIREBASE_SERVICE_ACCOUNT` en Vercel, o no se volvió a desplegar después de cargarla. |
+| Las notificaciones figuran bloqueadas | Tocá el ícono al lado de la dirección, permití las notificaciones y volvé a prenderlas. |
 | Las fotos del catálogo no se ven | Las carpetas `public/img` deben estar en el repositorio (`git add public`). |

@@ -3,7 +3,8 @@ import { Moped, PencilSimple, Storefront, Truck, WhatsappLogo } from '@phosphor-
 import { useAuth } from '../context/AuthContext';
 import { PAY_METHODS } from '../utils/constants';
 import { describirEntrega } from '../utils/checkout';
-import { enlaceWhatsapp, mostrarTelefono } from '../utils/whatsapp';
+import { mostrarTelefono } from '../utils/whatsapp';
+import { escribirle } from '../utils/avisos';
 import { formatDate, money0, weekKey, weekRange } from '../utils/format';
 import { addPayment, assignMethod, cancelOrder, confirmOrder } from '../services/orders';
 import { orderStatus, paidAmount } from './money';
@@ -29,13 +30,12 @@ function OrderRow({ o, onOpen }) {
   const cobrable = !cancelled && debt > 0;
   const entrega = describirEntrega(c);
   const IconoEntrega = ICONO_ENTREGA[c.delivery] || Truck;
-  const saludo = `Hola ${(c.name || '').split(' ')[0]}! Te escribimos de eunoia por tu pedido #${o.number} (${resumen}).`;
 
   const pay = async (e) => {
     e.preventDefault();
     const a = Math.min(Number(amount), debt);
     if (!(a > 0)) return;
-    if (await run(() => addPayment(o.id, { amount: a, method, by: user.email }))) setAmount('');
+    if (await run(() => addPayment(o, { amount: a, method, by: user.email }))) setAmount('');
   };
 
   return (
@@ -81,12 +81,12 @@ function OrderRow({ o, onOpen }) {
                 Confirmar y descontar stock
               </button>
               {c.phone && (
-                <a className="btn o btn--chico" href={enlaceWhatsapp(saludo, c.phone)} target="_blank" rel="noopener noreferrer">
+                <a className="btn o btn--chico" href={escribirle(o)} target="_blank" rel="noopener noreferrer">
                   <WhatsappLogo aria-hidden="true" />
                   Escribirle
                 </a>
               )}
-              <button className="btn o btn--chico" disabled={busy} onClick={() => run(() => cancelOrder(o.id))}>
+              <button className="btn o btn--chico" disabled={busy} onClick={() => run(() => cancelOrder(o))}>
                 Cancelar
               </button>
             </div>

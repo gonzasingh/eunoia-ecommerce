@@ -69,7 +69,7 @@ export default function Caja({ orders, movements, cash }) {
               key={`s1${cash.start.cash}`}
               type="number"
               defaultValue={cash.start.cash}
-              onBlur={(e) => run(() => saveCash({ start: { cash: Number(e.target.value) || 0 } }))}
+              onBlur={(e) => Number(e.target.value) !== Number(cash.start.cash) && run(() => saveCash({ start: { cash: Number(e.target.value) || 0 } }))}
             />
           </Campo>
           <Campo label="Cuenta">
@@ -77,7 +77,7 @@ export default function Caja({ orders, movements, cash }) {
               key={`s2${cash.start.bank}`}
               type="number"
               defaultValue={cash.start.bank}
-              onBlur={(e) => run(() => saveCash({ start: { bank: Number(e.target.value) || 0 } }))}
+              onBlur={(e) => Number(e.target.value) !== Number(cash.start.bank) && run(() => saveCash({ start: { bank: Number(e.target.value) || 0 } }))}
             />
           </Campo>
         </div>

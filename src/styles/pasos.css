@@ -50,6 +50,7 @@
 .paso__detalle {
   color: var(--mute);
   font-size: 14px;
+  text-wrap: balance;
 }
 
 @media (max-width: 720px) {

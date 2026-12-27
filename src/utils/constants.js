@@ -1,4 +1,4 @@
-const env = import.meta.env;
+const env = import.meta.env || {};
 
 export const CATEGORIES = {
   anillos: 'Anillos',
@@ -19,7 +19,7 @@ export const LOCAL = {
   mapa: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Miguel Hernández 14, San Fernando del Valle de Catamarca, Argentina')}`,
 };
 export const CUENTA = { alias: 'EUNOIA2027', titular: 'Kiara del Pino' };
-export const ENTREGAS = { retiro: 'Retiro en el local', uber: 'Uber moto' };
+export const ENTREGAS = { retiro: 'Retiro en el local', uber: 'Uber envíos' };
 
 export const WHATSAPP = env.VITE_WHATSAPP || '5493834906648';
 export const INSTAGRAM = env.VITE_INSTAGRAM || 'eunoia__cta';
